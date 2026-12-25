@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>caturIDNZ.com</title>
+<meta name="claude:search" content="caturIDNZ adalah permainan catur 2D berbahasa Indonesia. Bisa dimainkan berdua di satu perangkat atau mabar online dengan kode ruang, dengan bot berbagai level, rokade, en passant, promosi, skakmat, remis, dan jam catur.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2ee;--card:#fff;--ink:#132a1f;--soft:#54685c;--accent:#1f6b45;--on:#fff;--line:#d5ded7;--lt:#ece8d5;--dk:#5b8767;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1913;--card:#17261e;--ink:#eef5f0;--soft:#a3b8ab;--accent:#6fd39c;--on:#0e1913;--line:#2b4135;--lt:#d8d4c2;--dk:#4a7257}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1913;--card:#17261e;--ink:#eef5f0;--soft:#a3b8ab;--accent:#6fd39c;--on:#0e1913;--line:#2b4135;--lt:#d8d4c2;--dk:#4a7257}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:12px}
+h1{margin:4px 0 12px;font-size:2rem;font-weight:800;letter-spacing:-.03em;text-align:center}
+h2{font-size:1.1rem;margin:0 0 4px}
+button,select,input{font:inherit;min-height:46px;border-radius:12px;border:1px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink);min-width:0}
+button{cursor:pointer;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent)}
+.p{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.row>*{flex:1 1 auto}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card p{margin:0;color:var(--soft)}
+.card select,.card input,.card button:not(.p){background:var(--bg)}
+#hero{display:flex;justify-content:center;background:var(--dk);border-radius:18px;padding:12px;margin-bottom:12px}
+#hero svg{width:16%;aspect-ratio:1}
+#study{width:100%}
+#info:not(:empty),#note:not(:empty){background:var(--card);border-left:4px solid var(--accent);border-radius:8px;padding:8px 12px;margin:8px 0}
+.pl{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin:8px 0;font-weight:700;background:var(--card);border:2px solid var(--line);border-radius:14px}
+.pl.on{border-color:var(--accent)}
+.clk{font-variant-numeric:tabular-nums;font-size:1.5rem;min-height:2.1rem}
+#board,#lb{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;container-type:inline-size;border:5px solid var(--ink);border-radius:8px;overflow:hidden}
+.sq{position:relative;border:0;border-radius:0;padding:0;min-height:0;min-width:0;background:var(--lt);display:grid;place-items:center}
+.sq.d{background:var(--dk)}
+.sq.last{box-shadow:inset 0 0 0 100px #f4d03f66}
+.sq.sel{box-shadow:inset 0 0 0 100px #f4d03fbb}
+.sq.chk{background:#e0525a}
+.sq.to::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:#0d3b25aa}
+.sq.cap::after{width:92%;height:92%;background:none;border:4px solid #0d3b25aa}
+.pc{width:92%;height:92%;pointer-events:none;stroke-linejoin:round;stroke-linecap:round}
+.pc.w{fill:#fff;stroke:#111;stroke-width:1.3}
+.pc.b{fill:#1a1a1a;stroke:#fff;stroke-width:.6}
+small{position:absolute;font:700 2.4cqw system-ui;color:#111;left:2px;top:1px}
+small.f{left:auto;top:auto;right:2px;bottom:1px}
+#status{font-weight:800;font-size:1.15rem;margin:8px 0;text-align:center}
+#log{color:var(--soft);max-height:5.6em;overflow:auto;overflow-wrap:anywhere}
+#log:not(:empty),#ls{background:var(--card);border-radius:12px;padding:8px 12px}
+#ls{max-height:7em;overflow:auto}
+dialog{border:2px solid var(--accent);border-radius:16px;background:var(--card);color:var(--ink);max-width:90vw}
+dialog button{margin:4px}
+details{margin-top:12px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>♞ caturIDNZ.com</h1>
+<div id="info" role="status"></div>
+<section id="home">
+<div id="hero" aria-hidden="true"></div>
+<div class="card" id="acc"></div>
+<div class="card"><h2>Waktu</h2><div class="row"><select id="time" aria-label="Waktu"><option value="0">Tanpa jam</option><option value="1,0">1 menit</option><option value="3,2">3 menit +2</option><option value="5,3">5 menit +3</option><option value="10,0" selected>10 menit</option><option value="15,10">15 menit +10</option><option value="90,30">90 menit +30</option></select></div></div>
+<div class="card"><h2>Lawan bot</h2><p>Pilih lawan dan warnamu.</p>
+<div class="row"><select id="bot" aria-label="Lawan bot"></select><select id="side" aria-label="Warnamu"><option value="w">Saya putih</option><option value="b">Saya hitam</option><option value="r">Acak</option></select></div>
+<div class="row"><button class="p" id="vs">Lawan bot</button></div></div>
+<div class="card"><h2>Berdua</h2><p>Bergantian di satu perangkat.</p><div class="row"><button class="p" id="local">Main berdua di sini</button></div></div>
+<div class="card"><h2>Mabar online</h2><p>Buat ruang, atau masukkan kode teman.</p>
+<div class="row"><button class="p" id="create">Buat ruang online</button></div>
+<div class="row"><input id="code" maxlength="5" size="7" placeholder="Kode" aria-label="Kode ruang"><button id="join">Gabung</button></div></div>
+<div class="card"><h2>Belajar</h2><p>Latih pembukaan langkah demi langkah.</p><div class="row"><button id="study">Belajar</button></div></div>
+</section>
+<section id="learn" hidden>
+<div class="row"><button id="back">Kembali ke menu</button></div>
+<div class="row"><select id="op" aria-label="Pembukaan"></select><select id="lv" aria-label="Level"><option value="3">Elo 100</option><option value="4">Elo 150</option><option value="5">Elo 200</option><option value="6">Elo 250</option><option value="7">Elo 300</option><option value="8">Elo 350</option><option value="0">Pemula (400–800)</option><option value="1">Menengah (800–1500)</option><option value="2">Mahir (di atas 1500)</option></select></div>
+<div class="row"><select id="mode" aria-label="Mode belajar"><option value="me">Saya yang jalankan (dibantu komputer)</option><option value="pc">Komputer yang jalankan</option></select></div>
+<p id="idea"></p>
+<div id="lb"></div>
+<div class="row"><button id="first">Awal</button><button id="prev">Mundur</button><button class="p" id="next">Langkah berikutnya</button><button id="play">Putar otomatis</button></div>
+<div id="tip" role="status" style="font-weight:700"></div>
+<div id="ls"></div>
+<p><small style="position:static;font-size:.85rem;color:var(--soft)">Pembagian level adalah perkiraan variasi yang biasa ditemui, bukan data statistik.</small></p>
+</section>
+<section id="game" hidden>
+<div class="row"><button id="menu">Kembali ke menu</button><button id="flip">Putar papan</button><button id="mute">Suara: nyala</button></div>
+<div id="note"></div>
+<div class="pl"><span id="n0"></span><span class="clk" id="c0"></span></div>
+<div id="board"></div>
+<div class="pl"><span id="n1"></span><span class="clk" id="c1"></span></div>
+<div id="status" role="status"></div>
+<div class="row"><button id="draw">Tawarkan remis</button><button id="claim" hidden>Klaim remis</button><button id="resign">Menyerah</button><button id="again">Ulang dari awal</button></div>
+<div id="log"></div>
+</section>
+<details><summary>Aturan yang dipakai</summary><p>Mengikuti Laws of Chess FIDE, acuan PERCASI: rokade pendek dan panjang, en passant, promosi, skak, skakmat, pat, materi tidak cukup, remis kesepakatan, klaim remis (posisi berulang 3 kali atau 50 langkah), remis otomatis (5 kali atau 75 langkah), menyerah, dan habis waktu. Bot bernama orang adalah tiruan buatan penggemar, bukan orang aslinya dan tidak berafiliasi. Level Elo hanya perkiraan. Alien Gambit dan Halloween Gambit hanya muncul jika lawan memainkan jalur pembukaan yang sesuai. Aturan “pegang bidak harus jalan” tidak dipaksakan di layar.</p></details>
+</main>
+<dialog id="dlg"><p id="q"></p><div id="opts"></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const G={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'},NAME={w:'Putih',b:'Hitam'},opp=c=>c==='w'?'b':'w';
+const SHAPE={
+p:'M22.5 13a4.5 4.5 0 0 1 2.5 8.2l3 2.3h-3c0 6 2 9 5 12c1 1 1 2 1 3c2 .5 3 2 3 4.5H11c0-2.500 1-4 3-4.500c0-1 0-2 1-3c3-3 5-6 5-12h-3l3-2.3a4.5 4.5 0 0 1 2.5-8.2z',
+r:'M12 12h5v3h3v-3h5v3h3v-3h5v7l-4 3l2 14c3 1 5 3 5 7H9c0-4 2-6 5-7l2-14l-4-3z',
+n:'M33 43c0-4-2-6-4-7c0-7-6-9-8-15c3 2 5 4 8 4l2-3l1-3c-5-2-6-8-11-10l-2-5l-3 4c-9 3-10 18-3 28c-2 1-4 3-4 7z',
+b:'M22.5 6a2.5 2.5 0 0 1 1.5 4.5c4 3 7 7 7 11c0 3-2 5-4 6l1 2h-2c0 3 1 5 4 7c1 .5 1 1.5 1 2c2 .5 3 2 3 4.5H11c0-2.500 1-4 3-4.500c0-.500 0-1.500 1-2c3-2 4-4 4-7h-2l1-2c-2-1-4-3-4-6c0-4 3-8 7-11a2.5 2.5 0 0 1 1.5-4.5zM25 14l-3 7',
+q:'M22.5 3a2.5 2.5 0 0 1 1 4.8l2 4l4-2l-3 11h2v3h-2c0 6 1 9 4 12c1 .5 1 2 1 2.5c2 .5 3 2 3 4.7H10.5c0-2.700 1-4.200 3-4.700c0-.500 0-2 1-2.500c3-3 4-6 4-12h-2v-3h2l-3-11l4 2l2-4a2.5 2.5 0 0 1 1-4.800z',
+k:'M21 1h3v2.5h2.5v3H24V10l6 2l-3 9h2v3h-2c0 6 1 9 4 12c1 .5 1 2 1 2.5c2 .5 3 2 3 4.5H10c0-2.500 1-4 3-4.500c0-.500 0-2 1-2.500c3-3 4-6 4-12h-2v-3h2l-3-9l6-2V6.5h-2.500v-3H21z'};
+const show=game=>{$('home').hidden=game;$('game').hidden=!game;scrollTo(0,0)};
+let pid=Math.random().toString(36).slice(2);
+try{pid=localStorage.getItem('pid')||pid;localStorage.setItem('pid',pid)}catch(e){}
+let db=null,ref=null,unsub=null,me=null,sel=null,flip=false,chess,S,counts;
+
+function fresh(){
+  const [m,inc]=$('time').value.split(',').map(Number);
+  return {w:null,b:null,m:[],end:'',offer:'',base:m*60000,inc:(inc||0)*1000,tw:m*60000,tb:m*60000,at:0};
+}
+function replay(){
+  chess=new Chess();counts={};
+  const key=()=>chess.fen().split(' ').slice(0,4).join(' ');
+  counts[key()]=1;
+  for(const x of S.m){chess.move({from:x.slice(0,2),to:x.slice(2,4),promotion:x[4]});counts[key()]=(counts[key()]||0)+1}
+}
+const half=()=>+chess.fen().split(' ')[4];
+const reps=()=>counts[chess.fen().split(' ').slice(0,4).join(' ')]||0;
+function result(){
+  if(chess.in_checkmate())return 'Skakmat! '+NAME[opp(chess.turn())]+' menang';
+  if(chess.in_stalemate())return 'Remis: pat (stalemate)';
+  if(chess.insufficient_material())return 'Remis: materi tidak cukup';
+  if(reps()>=5)return 'Remis: posisi berulang 5 kali';
+  if(half()>=150)return 'Remis: aturan 75 langkah';
+  return '';
+}
+function left(c){
+  let t=S['t'+c];
+  if(S.at&&!S.end&&chess.turn()===c)t-=Date.now()-S.at;
+  return Math.max(0,t);
+}
+let busy=Promise.resolve();
+function save(){
+  render();
+  if(ref){const r=ref,d=JSON.parse(JSON.stringify(S));
+    busy=busy.then(()=>r.set(d)).catch(()=>{$('info').textContent='Gagal mengirim langkah. Cek koneksi internet.'})}
+}
+function ask(text,opts){
+  $('q').textContent=text;$('opts').textContent='';
+  for(const [label,fn] of opts){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('dlg').close();fn&&fn()};$('opts').append(b)}
+  $('dlg').showModal();
+}
+const canPlay=()=>!S.end&&((!ref&&(!S.bot||chess.turn()===S.human))||(ref&&S.w&&S.b&&me===chess.turn()));
+function play(from,to,promotion,byBot){
+  if(byBot?S.end:!canPlay())return;
+  const c=chess.turn(),rem=left(c);
+  if(S.base&&S.at&&!rem)return tick();
+  if(!chess.move({from,to,promotion}))return;
+  S.m.push(from+to+(promotion||''));
+  if(S.base){S['t'+c]=rem+(S.at?S.inc:0);S.at=Date.now()}
+  if(S.offer!==c)S.offer='';
+  replay();S.end=result();sel=null;save();botTurn();
+}
+function tap(s){
+  if(!canPlay())return;
+  const mv=sel&&chess.moves({square:sel,verbose:true}).filter(m=>m.to===s);
+  if(mv&&mv.length){
+    const from=sel;
+    if(mv[0].promotion)ask('Promosi pion menjadi:',[['♛ Menteri','q'],['♜ Benteng','r'],['♝ Gajah','b'],['♞ Kuda','n']].map(([l,p])=>[l,()=>play(from,s,p)]));
+    else play(from,s);
+    return;
+  }
+  const p=chess.get(s);
+  sel=p&&p.color===chess.turn()&&sel!==s?s:null;render();
+}
+function render(){
+  const rot=rotated(),turn=chess.turn(),h=chess.history({verbose:true}),last=h[h.length-1];
+  const moves=sel?chess.moves({square:sel,verbose:true}):[];
+  $('board').textContent='';
+  for(let i=0;i<64;i++){
+    const j=rot?63-i:i,x=j%8,y=Math.floor(j/8),s='abcdefgh'[x]+(8-y),p=chess.get(s),el=document.createElement('button');
+    el.className='sq'+((x+y)%2?' d':'');
+    if(last&&(last.from===s||last.to===s))el.classList.add('last');
+    if(sel===s)el.classList.add('sel');
+    const m=moves.find(m=>m.to===s);
+    if(m){el.classList.add('to');if(m.captured)el.classList.add('cap')}
+    if(p){el.insertAdjacentHTML('beforeend','<svg class="pc '+p.color+'" viewBox="0 0 45 45"><path d="'+SHAPE[p.type]+'"/></svg>');
+      if(p.type==='k'&&p.color===turn&&chess.in_check())el.classList.add('chk')}
+    if(i%8===0)el.insertAdjacentHTML('beforeend','<small>'+s[1]+'</small>');
+    if(i>55)el.insertAdjacentHTML('beforeend','<small class="f">'+s[0]+'</small>');
+    el.setAttribute('aria-label',s+(p?' '+NAME[p.color]+' '+p.type:''));
+    el.onclick=()=>tap(s);$('board').append(el);
+  }
+  const bottom=rot?'b':'w';
+  [opp(bottom),bottom].forEach((c,i)=>$('n'+i).textContent=NAME[c]+(ref&&me===c?' (kamu)':S.bot?(c===S.human?' (kamu)':': '+S.bot[0]):''));
+  $('status').textContent=S.end||(ref&&!(S.w&&S.b)?'Menunggu lawan bergabung…':'Giliran '+NAME[turn]+(chess.in_check()?', skak!':''));
+  $('log').textContent=chess.history().map((m,i)=>(i%2?'':(i/2+1)+'. ')+m).join(' ');
+  $('claim').hidden=!(canPlay()&&(reps()>=3||half()>=100));
+  $('draw').textContent=ref&&S.offer&&S.offer!==me?'Terima remis':ref&&S.offer===me?'Remis ditawarkan':'Tawarkan remis';
+  $('again').hidden=!!ref;
+  tick();sounds();window.rate&&rate();
+}
+function tick(){
+  const rot=rotated(),bottom=rot?'b':'w';
+  [opp(bottom),bottom].forEach((c,i)=>{const t=Math.ceil(left(c)/1000);$('c'+i).textContent=S.base?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):''});
+  const c=chess.turn();
+  [opp(bottom),bottom].forEach((col,i)=>$('c'+i).parentNode.classList.toggle('on',!S.end&&c===col));
+  if(S.base&&S.at&&!S.end&&!left(c)&&(!ref||me)){
+    const count=col=>chess.board().flat().filter(p=>p&&p.color===col).map(p=>p.type).filter(t=>t!=='k');
+    const o=count(opp(c)),cant=!o.length||(o.length===1&&'nb'.includes(o[0])&&!count(c).length);
+    S['t'+c]=0;S.end=cant?'Remis: waktu habis, lawan tak bisa skakmat':'Waktu habis! '+NAME[opp(c)]+' menang';save();
+  }
+}
+setInterval(tick,250);
+
+let ac=null,muted=false,prevN=null,prevEnd='';
+function audio(){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!ac&&C)ac=new C();
+  if(ac&&ac.state==='suspended')ac.resume();
+  return ac;
+}
+addEventListener('pointerdown',audio);
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent='Suara: '+(muted?'mati':'nyala')};
+function tone(at,f,to,dur,vol,type,wobble){
+  const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  if(wobble){const l=ac.createOscillator(),d=ac.createGain();l.frequency.value=wobble[0];d.gain.value=wobble[1];l.connect(d).connect(o.frequency);l.start(t);l.stop(t+dur)}
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);
+}
+function noise(at,dur,freq,vol){
+  const t=ac.currentTime+at,buf=ac.createBuffer(1,Math.ceil(ac.sampleRate*dur),ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=buf;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;
+  s.connect(f).connect(g).connect(ac.destination);s.start(t);
+}
+const SFX={
+  move(){tone(0,210,120,.35,.6);tone(0,430,390,.18,.2,'triangle');noise(0,.05,500,.8)},
+  capture(){[1,2,3].forEach(h=>tone(0,1568*h,1568*h,1/h,.3/h,'triangle'))},
+  castle(){noise(0,.3,300,2);[180,347,521,913].forEach(f=>tone(0,f,f*.97,1,.08,'square'));noise(.18,.15,1800,1)},
+  passant(){tone(0,110,65,1,.5,'sawtooth',[27,30]);tone(.05,73,50,.9,.4,'sawtooth',[19,18])},
+  promote(){[523,659,784,1047].forEach((f,i)=>tone(i*.11,f,f,.35,.3,'triangle'))},
+  happy(at){[523,659,784,659,784,1047,1319].forEach((f,i)=>tone(at+i*.13,f,f,i>5?.8:.2,.3,'triangle'));noise(at+.8,.8,2500,.3)},
+  cry(at){[0,.45,.9].forEach(d=>tone(at+d,650,430,.35,.3,'sine',[9,35]));tone(at+1.4,600,250,1.2,.3,'sine',[7,30])}
+};
+function sounds(){
+  const n=S.m.length,was=prevN,ended=prevEnd;
+  prevN=n;prevEnd=S.end;
+  if(was===null||muted||!audio())return;
+  if(n===was+1){
+    const h=chess.history({verbose:true}),f=h[h.length-1].flags;
+    SFX[f.includes('p')?'promote':f.includes('e')?'passant':f.includes('c')?'capture':/[kq]/.test(f)?'castle':'move']();
+  }
+  if(S.end&&!ended&&S.end.includes('menang')){
+    const winner=S.end.includes('Putih menang')?'w':'b',mine=ref?me:S.bot?S.human:null;
+    if(mine)SFX[mine===winner?'happy':'cry'](.8);
+    else{SFX.cry(.8);SFX.happy(3.6)}
+  }
+}
+function start(state){S=state;sel=null;replay();render()}
+
+// [nama, peluang langkah asal, skill Stockfish (-1 = mesin sederhana), ms, pembukaan, waktu]
+const BOTS=[['Elo 100',.85],['Elo 150',.75],['Elo 200',.65],['Elo 250',.57],['Elo 300',.5],['Elo 350',.42],['Elo 400',.35],['Elo 500',.25],['Elo 700',.14],['Elo 800',.1],['Elo 1000',.04],
+['CM',0,10,500],['GM',0,17,1200],['Witty Alien',0,13,700,'alien'],['Magnus Carlsen',0,20,2000,'magnus'],['Gotham Chess',0,12,700,'gotham'],['Hikaru Nakamura',0,19,700,'hikaru','3,2'],
+['Jikri Pujiwara (±310, rapid)',.48,-1,0,'jikri','10,0'],['Zhar Ano (±250, bullet/blitz)',.55,-1,0,'alien','3,2']];
+BOTS.forEach((b,i)=>$('bot').add(new Option(b[0],i)));
+$('bot').onchange=()=>{const t=BOTS[$('bot').value][5];if(t)$('time').value=t};
+const ALIEN='e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 e4g5 h7h6 g5f7'.split(' ');
+const V={p:1,n:3,b:3.2,r:5,q:9,k:0};
+const material=c=>chess.board().flat().reduce((t,p)=>t+(p&&p.color===c?V[p.type]:0),0);
+const rotated=()=>ref?me==='b':S.bot?S.human==='b':flip;
+let sf=null,sfBusy=false,sfFail=false,timer=0,guardTimer=0;
+
+// Pembukaan khas tiap pemain (perkiraan), dipilih acak dari yang cocok
+const REP={
+jikri:{w:['e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f3e5','e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f3e5','e2e4 e7e5 g1f3 g8f6 b1c3 b8c6 f3e5','e2e4 e7e5 g1f3 b8c6 f1b5 d8e7 d1e2 a7a6 b5a4 b7b5 a4b3 a8b8 d2d3 g8f6 c1g5 h7h6 b3f7'],
+  b:['e2e4 c7c6 f1c4 d7d5 c4b3 g8f6 g1f3 c8g4 d1e2 f6e4','e2e4 c7c6 d2d4 d7d5','d2d4 d7d5 c1g5 f7f6 g5f4 b8c6 c2c3 e7e5 f4g3 g7g5 e2e4 c8e6 e4d5 e6d5 f1b5 a7a6','d2d4 d7d5 e2e3 c7c6 f2f4 g8f6 g2g3 c8g4 d1d2 b8d7 h2h3 g4h5 g3g4 f6e4']},
+magnus:{w:['e2e4 e7e5 g1f3 b8c6 f1b5','e2e4 c7c5 g1f3 d7d6 f1b5','d2d4 d7d5 c2c4','d2d4 g8f6 c2c4 e7e6 g1f3','c2c4 e7e5 b1c3','g1f3 d7d5 g2g3'],
+  b:['e2e4 e7e5 g1f3 b8c6 f1b5 a7a6','e2e4 c7c5 g1f3 b8c6','d2d4 g8f6 c2c4 e7e6','d2d4 d7d5','c2c4 e7e5','g1f3 d7d5']},
+hikaru:{w:['b2b3 e7e5 c1b2 b8c6 e2e3','b2b3 d7d5 c1b2','g1f3 d7d5 b2b3','d2d4 g8f6 c2c4','e2e4 e7e5 g1f3'],
+  b:['e2e4 e7e5 g1f3 b8c6','e2e4 c7c5 g1f3 d7d6','d2d4 g8f6 c2c4 e7e6','d2d4 d7d5','c2c4 e7e5','g1f3 g8f6']},
+gotham:{w:['e2e4 e7e5 b1c3 g8f6 f2f4','d2d4 d7d5 c1f4 g8f6 e2e3','d2d4 g8f6 c1f4'],
+  b:['e2e4 c7c6 d2d4 d7d5','e2e4 c7c6 b1c3 d7d5','e2e4 c7c6 g1f3 d7d5','d2d4 d7d5 c2c4 c7c6']}};
+function book(){
+  const style=S.bot[4],n=S.m.length;
+  if(!style)return '';
+  if(REP[style]){
+    const next=REP[style][chess.turn()].map(x=>x.split(' ')).filter(l=>l.length>n&&S.m.every((m,i)=>m===l[i])).map(l=>l[n]);
+    return next[Math.floor(Math.random()*next.length)]||'';
+  }
+  if(chess.turn()==='w'){
+    if(!n)return 'e2e4';
+    const lines=style==='alien'?[ALIEN]:style==='halloween'?['e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f3e5','e2e4 e7e5 g1f3 g8f6 b1c3 b8c6 f3e5'].map(x=>x.split(' ')):[];
+    const line=lines.find(l=>S.m.every((m,i)=>m===l[i]));
+    return line&&line[n]||'';
+  }
+  if(S.m[0]==='e2e4'){
+    if(n===1)return 'c7c6';
+    if(n===3&&S.m[1]==='c7c6')return 'd7d5';
+  }
+  return '';
+}
+function simple(randomness){
+  const all=chess.moves({verbose:true});
+  let best=all[Math.floor(Math.random()*all.length)];
+  if(Math.random()>=randomness){
+    let top=-1e9;
+    for(const m of all){
+      chess.move(m);
+      let v;
+      if(chess.in_checkmate())v=1000;
+      else if(chess.in_draw())v=-1;
+      else{
+        const loss=Math.max(0,...chess.moves({verbose:true}).map(x=>x.captured?V[x.captured]:0));
+        v=(V[m.captured]||0)+(m.promotion?V[m.promotion]-1:0)-loss+('d4 e4 d5 e5'.includes(m.to)?.3:0)+(m.flags.match(/[kq]/)?.5:0)+Math.random()*.4+(S.bot&&S.bot[4]&&m.san.includes('+')?.6:0);
+      }
+      chess.undo();
+      if(v>top){top=v;best=m}
+    }
+  }
+  return best.from+best.to+(best.promotion||'');
+}
+function stopBot(){
+  clearTimeout(timer);clearTimeout(guardTimer);
+  if(sfBusy&&sf){sf.terminate();sf=null}
+  sfBusy=false;
+}
+function botTurn(){
+  stopBot();
+  if(!S.bot||S.end||chess.turn()===S.human)return;
+  const game=S,n=S.m.length;
+  const apply=u=>{if(S===game&&S.m.length===n)play(u.slice(0,2),u.slice(2,4),u[4],true)};
+  const backup=()=>{sfFail=true;stopBot();$('note').textContent='Mesin kuat gagal dimuat. Bot ini memakai mesin cadangan yang jauh lebih lemah.';apply(simple(0))};
+  timer=setTimeout(()=>{
+    const [,randomness,skill=-1,ms]=S.bot,opening=book();
+    if(opening&&chess.moves({verbose:true}).some(m=>m.from+m.to===opening))return apply(opening);
+    if(skill<0)return apply(simple(randomness));
+    if(sfFail)return backup();
+    try{
+      if(!sf)sf=new Worker(URL.createObjectURL(new Blob(['importScripts("https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js")'],{type:'text/javascript'})));
+      sfBusy=true;
+      sf.onerror=backup;
+      sf.onmessage=e=>{const t=String(e.data);if(t.startsWith('bestmove')){sfBusy=false;clearTimeout(guardTimer);apply(t.split(' ')[1])}};
+      const think=S.base?Math.min(ms,Math.max(100,left(chess.turn())/30)):ms;
+      sf.postMessage('setoption name Skill Level value '+skill);
+      sf.postMessage('position fen '+chess.fen());
+      sf.postMessage('go movetime '+Math.round(think));
+      guardTimer=setTimeout(backup,20000);
+    }catch(e){backup()}
+  },350);
+}
+function leave(){prevN=null;stopBot();$('note').textContent='';unsub&&unsub();unsub=ref=me=null;$('info').textContent=''}
+function guard(fn){
+  if(S.m.length&&!S.end)ask('Tinggalkan partai yang sedang berjalan?',[['Ya, tinggalkan',()=>{
+    if(window.account&&account()&&ref&&me&&S.w&&S.b)finish(NAME[me]+' menyerah, '+NAME[opp(me)]+' menang');
+    fn();
+  }],['Batal']]);else fn();
+}
+function watch(r,code){
+  ref=r;
+  unsub=r.onSnapshot(snap=>{
+    if(!snap.exists)return;
+    const d=JSON.parse(JSON.stringify(snap.data()));
+    if(d.m.length<S.m.length)return;
+    start(d);
+  },()=>{$('info').textContent='Koneksi ruang terputus. Gabung lagi dengan kode '+code+'.'});
+  $('info').textContent='Kode ruang: '+code+'. Kirim kode dan link halaman ini ke temanmu.';
+}
+async function online(code){
+  if(!db){$('info').textContent='Masuk akun dulu untuk mabar online.';return}
+  try{
+    const create=!code;
+    if(create)code=Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');
+    const r=db.doc('games/'+code);
+    let d;
+    if(create){d=fresh();d.w=pid;d.code=code;
+      if(window.account&&account()){d.ew=account().elo;if(!d.base){d.base=d.tw=d.tb=600000}}
+      await r.set(d)}
+    else{
+      const snap=await r.get();
+      if(!snap.exists){$('info').textContent='Ruang '+code+' tidak ditemukan. Periksa kodenya.';return}
+      d=JSON.parse(JSON.stringify(snap.data()));
+      if(d.w!==pid&&!d.b){d.b=pid;if(window.account&&account())d.eb=account().elo;await r.set(d)}
+    }
+    leave();me=d.w===pid?'w':d.b===pid?'b':null;
+    start(d);watch(r,code);render();show(true);
+    if(!me)$('info').textContent+=' Ruang penuh, kamu menonton.';
+  }catch(e){$('info').textContent='Tidak bisa membuka ruang. Cek koneksi internet, lalu coba lagi.'}
+}
+$('vs').onclick=()=>guard(()=>{
+  leave();
+  const g=fresh(),c=$('side').value;
+  g.bot=BOTS[$('bot').value];g.human=c==='r'?(Math.random()<.5?'w':'b'):c;
+  start(g);show(true);botTurn();
+});
+$('again').onclick=()=>{
+  if(ref)return;
+  guard(()=>{
+    const old=S;
+    leave();
+    start({...fresh(),base:old.base,inc:old.inc,tw:old.base,tb:old.base,bot:old.bot,human:old.human});
+    botTurn();
+  });
+};
+$('menu').onclick=()=>guard(()=>{leave();start(fresh());show(false)});
+$('local').onclick=()=>guard(()=>{leave();start(fresh());show(true)});
+$('create').onclick=()=>guard(()=>online(''));
+$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(/^[A-Z0-9]{5}$/.test(c))guard(()=>online(c));else $('info').textContent='Isi 5 karakter kode ruang.'};
+$('flip').onclick=()=>{if(!ref){flip=!flip;render()}};
+const finish=text=>{if(!S.end){S.end=text;save()}};
+$('claim').onclick=()=>{if(canPlay()&&(reps()>=3||half()>=100))finish('Remis: klaim '+(reps()>=3?'posisi berulang 3 kali':'aturan 50 langkah'))};
+$('resign').onclick=()=>{
+  if(S.end||(ref&&!(me&&S.w&&S.b)))return;
+  const c=ref?me:S.bot?S.human:chess.turn();
+  ask(NAME[c]+' yakin menyerah?',[['Menyerah',()=>finish(NAME[c]+' menyerah, '+NAME[opp(c)]+' menang')],['Batal']]);
+};
+$('draw').onclick=()=>{
+  if(S.end)return;
+  const agreed=()=>finish('Remis: kesepakatan');
+  if(S.bot){
+    const adv=material(opp(S.human))-material(S.human);
+    if(S.m.length>=60&&adv<=0)agreed();else $('note').textContent=S.bot[0]+' menolak remis.';
+    return;
+  }
+  if(!ref)return ask('Kedua pemain setuju remis?',[['Setuju',agreed],['Tidak']]);
+  if(!(me&&S.w&&S.b))return;
+  if(S.offer&&S.offer!==me)agreed();else{S.offer=me;save()}
+};
+start(fresh());
+$('hero').innerHTML=[...'rnqkbr'].map(t=>'<svg class="pc '+('qk'.includes(t)?'b':'w')+'" viewBox="0 0 45 45"><path d="'+SHAPE[t]+'"/></svg>').join('');
+// Mabar gratis lewat PeerJS: pembuat ruang menyimpan partai, pemain lain tersambung kepadanya.
+db={doc(path){
+  const id='caturidnz-'+path.split('/')[1];
+  let peer=null,data=null,host=false,listen=null,fail=null,conns=[];
+  const snap=()=>({exists:!!data,data:()=>data});
+  const open=name=>new Promise((ok,no)=>{peer=name?new Peer(name):new Peer();peer.on('open',ok);peer.on('error',no)});
+  const wire=(c,got)=>{
+    conns.push(c);
+    c.on('data',d=>{
+      if(!d||!Array.isArray(d.m))return;
+      if(data&&d.m.length<data.m.length)return;
+      if(host&&data&&data.b&&d.b!==data.b)d.b=data.b;
+      data=d;got&&got();listen&&listen(snap());
+      if(host)conns.filter(o=>o!==c&&o.open).forEach(o=>o.send(d));
+    });
+    c.on('close',()=>{conns=conns.filter(o=>o!==c);if(!host&&fail)fail()});
+  };
+  return {
+    async get(){
+      try{
+        await open();
+        await new Promise((ok,no)=>{peer.on('error',no);setTimeout(no,10000);wire(peer.connect(id,{reliable:true}),ok)});
+      }catch(e){peer&&peer.destroy();if(e&&e.type&&e.type!=='peer-unavailable')throw e}
+      return snap();
+    },
+    async set(d){
+      data=d;
+      if(!peer){host=true;await open(id);peer.on('connection',c=>{wire(c);c.on('open',()=>c.send(data))})}
+      conns.filter(c=>c.open).forEach(c=>c.send(data));
+    },
+    onSnapshot(fn,err){listen=fn;fail=err;fn(snap());return ()=>{listen=fail=null;peer&&peer.destroy()}}
+  };
+}};
+const OP=[
+['Italia','w','Kuasai pusat, arahkan gajah ke f7, lalu rokade.',['e4 e5 Nf3 Nc6 Bc4 h6 d4 d6 Nc3','e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O']],
+['London','w','Susunan aman: gajah keluar ke f4 sebelum main e3.',['d4 d5 Bf4 Nc6 e3 Bf5 Nf3 e6','d4 d5 Bf4 c5 e3 Qb6 Nc3 c4 Rb1','d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3']],
+['Gambit Menteri','w','Tawarkan pion c untuk merebut pusat.',['d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3','d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5','d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3']],
+['Halloween Gambit','w','Korbankan kuda demi pion pusat yang mengusir kuda lawan. Berisiko.',['e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Nc6 d5 Ne5 f4 Ng6 e5 Ng8','e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Ng6 e5 Ng8 Bc4','e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Nc6 d5 Bb4 dxc6 Nxe4 Qd4']],
+['Alien Gambit','w','Lawan Caro-Kann: korbankan kuda di f7 untuk menarik raja keluar. Berisiko.',['e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7 Nf3','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 e6 N1f3 Bd6','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Ng5 Ngf6 Bd3 e6 N1f3']],
+['Caro-Kann','b','Dukung d5 dengan c6, dan gajah putih kotakmu tetap bisa keluar.',['e4 c6 Bc4 d5 exd5 cxd5 Bb3 Nf6','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7']],
+['Sisilia','b','Serang pusat dari samping dengan c5 untuk permainan tajam.',['e4 c5 Bc4 e6 Nf3 Nc6 O-O Nge7','e4 c5 c3 Nf6 e5 Nd5 d4 cxd4','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6']],
+['Prancis','b','Bangun rantai pion e6-d5, lalu serang pusat dengan c5.',['e4 e6 d4 d5 exd5 exd5 Nf3 Bd6','e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6','e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7']],
+['Pertahanan India Raja','b','Biarkan putih mengambil pusat, lalu pukul balik dengan e5.',['d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O','d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 e5','d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5']]];
+const LOW={"Italia": ["e4 e5 Nf3 f6 Nxe5 fxe5 Qh5+ g6 Qxe5+ Qe7 Qxh8", "e4 e5 Nf3 Qf6 Bc4 Qg6 O-O Qxe4 Bxf7+ Kxf7 Ng5+ Ke8 Nxe4", "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#", "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 O-O", "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O", "e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 d6"], "London": ["d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3", "d4 d5 Bf4 h5 e3 Rh6 Bxh6 gxh6", "d4 d5 Bf4 Bg4 f3 Bh5 e3 e6", "d4 d5 Bf4 e6 e3 Bd6 Bg3 Nf6", "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O", "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2"], "Gambit Menteri": ["d4 d5 c4 Qd6 c5 Qc6 Nc3 Qxc5 dxc5", "d4 d5 c4 dxc4 e3 b5 a4 a6 axb5 axb5 Rxa8", "d4 d5 c4 Nf6 cxd5 Nxd5 e4 Nf6 Nc3", "d4 d5 c4 Nc6 Nc3 Nf6 Nf3", "d4 d5 c4 c5 cxd5 Qxd5 Nf3 cxd4 Nc3 Qa5 Nxd4", "d4 d5 c4 e6 Nc3 Nf6 Nf3 Be7 Bg5 O-O e3"], "Halloween Gambit": ["e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Nxe4 Nxe4", "e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Neg4 h3 Nh6 g4", "e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Ng6 e5 Ne4 Nxe4", "e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Nc6 d5 Nb8 e5 Ng8 Bc4", "e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Nc6 d5 Ne5 f4 Neg4 e5 Qe7 Qe2", "e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Ng6 e5 Ng8 Bc4 d5 Bxd5"], "Alien Gambit": ["e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 a6 Nxf7 Kxf7 Nf3", "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7 Nf3 e6 Bd3 Be7 O-O", "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 Nf3", "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#", "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ gxf6 c3", "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7 Nf3 Bf5 Ne5+ Ke8 Bd3"], "Caro-Kann": ["e4 c6 Qh5 d5 Bc4 g6 Qe2 dxc4", "e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Nc6 Qf3 e6", "e4 c6 d4 d5 e5 Bf5 g4 Bg6 h4 h5", "e4 c6 Nf3 d5 exd5 cxd5 d4 Nc6", "e4 c6 Nc3 d5 Qf3 dxe4 Nxe4 Nd7", "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6"], "Sisilia": ["e4 c5 Qh5 e6 Bc4 g6 Qf3 Nf6", "e4 c5 Bc4 e6 d3 d5 Bb3 Nc6", "e4 c5 d4 cxd4 Qxd4 Nc6 Qa4 Nf6", "e4 c5 f4 d5 exd5 Nf6", "e4 c5 Nf3 d6 Bc4 Nf6 Nc3 e6", "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6"], "Prancis": ["e4 e6 Qh5 Nc6 Bc4 g6 Qf3 Nf6", "e4 e6 Bc4 d5 exd5 exd5 Bb3 Nf6", "e4 e6 d4 d5 e5 c5 dxc5 Bxc5", "e4 e6 d4 d5 Bd3 dxe4 Bxe4 Nf6", "e4 e6 d4 d5 Nd2 c5 exd5 exd5", "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Bd7"], "Pertahanan India Raja": ["d4 Nf6 Qd3 g6 Qe3 Bg7", "d4 Nf6 Nc3 g6 e4 d6 Bc4 Bg7", "d4 Nf6 Bg5 g6 Bxf6 exf6", "d4 Nf6 Nf3 g6 e3 Bg7 Bd3 O-O", "d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be2 O-O"]};
+OP.forEach(o=>o[3].push(...LOW[o[0]]));
+const END=[["Qg5 Bxg5 Nge7 Nb5 Nxd4 Nxc7+ Kd8 Nxa8 f6 Nxd4 Ke8 Nb5 Kd8 Nxd6 a6 Nxb7+ Ke8 Qd8#","d3 h6 Nf3 e4 Qe2 Nxc4 dxc4 g6 Nc3 Bd7 Nxe4 Ke7 Neg5+ Kd6 Nxf7+ Kc5 Nxd8 Rxd8 Be3+ Kb4 Qd2+ Kxc4 Qd4+ Kb5 a4+ Ka6 Qxa7#","b4 Bb6 Bg5 Bg4 h3 d5 Bxd5 Nxb4 hxg4 g6 cxb4 Qd7 Bxf6 Qxg4 Nbd2 c6 Bb3 Qg5 Bxg5 Bd8 Bh6 Re8 Qc1 Bb6 Bxf7+ Kh8 Qc4 Ba5 bxa5 Re7 Rfb1 b5 Bg5 Rf8 Bf6#","Nf6 Nc3 Nc6 d4 Nxd4 Bg5 Nf3+ gxf3 Qg7 Bxf6 Qxh8 Bxh8 Bh6 Nd5 Kf7 Nxc7 Kf8 Nxa8 Bc1 Rxc1 b6 Bc4 g5 Kd2 Ke7 h4 gxh4 e5 Ke8 Rcg1 a6 Rg8+ Ke7 Bf6#","Bb4 d4 d5 Ng5 Bf8 Re1 b5 Nc3 Bc5 dxc5 h6 Qxd5 Ke7 Qxe5+ Be6 Qxe6+ Kf8 Qf7#","","Rb8 Qh5 Qe7 d3 b5 Bb3 Rb6 c3 Qc5 Qxf7+ Kd8 cxd4 h5 Bg5+ Be7 Qf8#","Re1 Nb8 Nxe5 c6 Bb3 d6 Nf3 Qc7 h3 d5 Nc3 dxe4 Nxe4 a5 Nc3 Bd6 Bg5 h5 Bxf6 gxf6 Ne4 a4 Nxf6+ Kg7 Nxh5+ Kh8 Qd2 f6 Be6 Nd7 Qh6#","c3 Ke7 a4 a6 d4 Qd7 dxc5 dxc5 Nbd2 Qg4 h3 Kd6 Nb3+ Ke7 hxg4 Nd5 Bxd5 Bxg4 Nxc5 f6 Ba2 Raf8 b4 a5 Qd5 Nxb4 Qxb7 Bf5 Qxc7+ Ke8 exf5 Nd5 Qd7#"],["Bb5 Bd6 c4 Qf6 Nc3 a6 Qa4 axb5 Qxa8+ Nb8 Qxb8+ Qd8 Qxd8+ Kxd8 cxb5 Bb1 Bxd6 cxd6 Rxb1 Kc7 Ke2 b6 Rbc1 Nh6 Na4+ Kb8 Rc6 Rd8 Rhc1 Ng4 Rxb6+ Ka8 Rc7 Nf6 Rbb7 Nd7 Rxd7 Rxd7 Rxd7 f6 Rxg7 Kb8 Rxh7 Kc8 h4 e5 Nb6+ Kd8 h5 e4 Nd2 f5 Nxd5 Ke8 b6 f4 exf4 Kf8 b7 e3 b8=Q#","e6 Nf3 Bb4 Be2 Qc6 Ne5 g5 Nxc6 Nd7 Nxb4 g4 Nb5 Kf8 Bxg4 a5 Nc7 h5 Nbxd5 c3 Bd6+ Ne7 Nxe7 Kg7 Nxa8 Nf6 Nb6 Rh6 bxc3 Nd7 Nbxc8 Rg6 Bf3 b5 Rxb5 f6 Rb7 h4 Rxd7 Kh7 Qd3 e5 Qxg6+ Kh8 Rd8#","cxd4 exd4 e5 dxe5 Bxe5 Nxe5 Qe7 Bb5 Bh3 O-O Rb8 gxh3 Qc5 a4 a6 Nb3 Ne4 Nxc5 O-O Bxc6 Nf6 Nxb7 a5 Bh4 g5 Bxg5 h5 Bxf6 Rfd8 Qxh5 Rd6 Qxf7#","Bb4 Rb1 Qa3 Rb3 Qa5 e4 Nge7 a3 Bxc3 Bxc3 Qc5 h4 Nd8 Bb4 Qc6 Nd4 d6 Nxc6 Nexc6 Re3 Nxb4 axb4 dxe5 Bb5+ Ke7 O-O c5 bxc5 Rf8 Qd6#","Nd2 b6 Bd3 Bg7 Ne2 b5 Ng3 Bf6 Nxh5 Be6 Bxb5+ Kf8 O-O c5 Nb3 Qb6 Be2 c4 Nc5 Qxb2 Nxe6+ Ke8 Nc7+ Kd8 Nxd5 Qc3 Nxc3 Nd7 Qe1 Rc8 Ne4 Bh4 Qa5+ Nb6 Qxa7 Bxf2+ Kh1 e6 Qxf7 Rc6 Qxg8+ Kd7 Nhf6+ Ke7 Qe8#","g4 Bg6 h4 Qg5 Bxg5 Bb4+ c3 Be7 Bf4 c6 Qb3 b6 Nd2 h6 Rh2 Nd7 e4 Nf8 Be5 Rh7 Qa4 f6 Qxc6+ Kd8 Qxa8+ Kd7 Bb5#","Nd2 Ng4 Qxg4 b6 Qxg7 Rf8 Bxd6 Nc6 Bxf8 Rb8 Bb5 Rb7 Ba3 f5 Bxc6+ Qd7 Qf8#","Be2 b6 h3 d6 c4 Ne4 Nbd2 Bh8 Nxe4 e5 Bg5 Qxg5 Nfxg5 c5 dxc5 a5 cxb6 Nc6 Nxd6 e4 Qb3 Ba6 Ngxe4 Rae8 Nc5 f5 Nxa6 Bxb2 c5+ Kg7 Nxe8+ Kh8 Qxb2+ Nd4 Qxd4+ Kg8 Qg7#","Kd7 dxc5 e5 Bg3 Bxc5 Bb5 Ke6 Ngf3 Qd7 Nxe5 Nxe5 Bxd7+ Bxd7 Nb3 Ng8 Nxc5+ Kf6 Qxd5 Bh3 Bxe5+ Kg6 gxh3 Rd8 Rg1+ Kh6 Bxg7#"],["Na6 Qxa8 e5 Rxa6 Bxa6 Qc6+ Qd7 Qxa6 Nf6 Nf3 Nh5 Nxe5 Nf6 Nxd7 Kxd7 Qxb5+ Kd8 Qb8+ Kd7 Qb7+ Kd8 Bxc4 g6 Bd2 Ng4 Ba5+ Ke8 Qxf7#","e3 e6 Bxc4 Bb4 O-O h6 Qe2 Bh7 Rd1 Qxd4 Nxd4 O-O Nxe6 Be4 Nxf8 Bc5 Ne6 Nbd7 Nxc5 Nxc5 b4 Na6 Bxa6 Kf8 Bxb7 c5 Bxa8 Bd5 b5 Bxa8 Ba3 Bf3 Bxc5+ Ke8 Qxf3 Nd7 Qa8+ Nb8 Qxb8#","Bb4 Rc1 h6 Bh4 c5 a3 Bxc3+ Rxc3 b5 Bxf6 Bd7 Bxd8 cxd4 exd4 e5 Bc7 h5 cxd5 f6 dxe5 Na6 e6 Rfe8 Ba5 Nb4 axb4 Kh8 Bc7 a5 Nd4 g6 bxa5 Re7 Bd6 Ree8 Qf3 b4 Qxf6+ Kh7 Qf7+ Kh6 Bf4+ g5 Nf5#","e6 e4 Bd7 exd5 h5 Qb3 Nf6 Qxb7 a5 Qxa8 Nxd5 Nxd5 exd5 Qxb8+ Ke7 Qxc7 Ke8 Qe5+ Kd8 Qb8+ Bc8 Ba6 g6 Bg5+ Kd7 Qxc8#","Nf6 Rxb8 Bg4 Rxd8+ Kxd8 f3 Bf5 Na3 b4 Nxc4 Bd7 Qb3 Bc8 Ne5 Be6 Bc4 Rg8 Bxe6 Ke8 Qa4+ c6 Qa8#","e5 Nf3 exd4 Qxd4 Qxd4 Nxd4 c5 Ndb5 Bd6 Nxd6+ Ke7 Nxc8+ Ke8 Nd6+ Kd7 Nc4 Ke6 g3 h5 Bh3+ Ke7 Bg5 b5 Nxb5 Kf8 Bxf6 Rh6 O-O g6 Nc7 h4 gxh4 g5 Bxg5 Rxh4 Bxh4 Na6 Nxa8 Nb4 Ne5 Nc6 Nxc6 Kg7 Rfc1 c4 Nxa7 c3 b3 Kg8 Nc7 Kg7 Nd5 Kg6 Bf6 Kh7 Bf5+ Kg8 Rxc3 Kf8 Rc8#","Ne5 dxe5 d4 Qxd4 Bg4 Qf4 Ng8 Qxg4 Qc8 Qg3 c6 e4 Qh3 Qxh3 b5 e6 Rd8 exf7+ Kxf7 a4 Kf6 Qf5#","Nc6 e4 h6 Be3 e6 Bb5 g6 Nxc6 Qd8 Qxd8#","Qd7 Rc1 Qd8 Bh4 e5 Nxe5 c6 Be2 Bh3 gxh3 Ne4 Bxe7 Qxe7 Rg1 Ng3 cxd5 Nf1 Qc2 Nxe3 fxe3 g6 Kd2 Qd6 dxc6 Qc7 Bc4 Na6 Rxg6+ Kh8 Rf6 Rae8 Rh6 Rc8 Qxh7#"],["d6 Qh4+ g3 Qxh2 Rxh2 cxd6 exd6 N6e7 Nb5 Nh6 Nc7+ Kd8 dxe7+ Bxe7 Nxa8 Bb4+ c3 Re8+ Re2 Bxc3+ bxc3 Rxe2+ Qxe2 b5 Qe5 b4 Qc5 Ke8 Qxc8+ Ke7 Qc5+ Ke8 Nc7+ Kd8 Nd5 d6 Qxd6+ Kc8 Ba6#","Qe7 O-O h5 f4 d5 Nxd5 Qe6 Nxc7+ Kd7 Nxe6 fxe6 Bxe6+ Kc6 d5+ Kb6 Be3+ Bc5 Bxc5+ Kxc5 c3 Kb6 Qb3+ Kc5 Qb4#","Qe7 Be2 Qe6 Qxb4 Nxc3 Qxc3 Qxc6 Qxg7 Qh6 Bxh6 f6 Bh5+ Kd8 Qxf6#","Ng6 d5 b6 d6 Nf4 Bxf4 f5 Qe2 Bb7 Ng5+ Be7 dxe7 a6 exd8=Q+ Kxd8 Qe5 c6 Nf7+ Kc8 Qc7#","Bb4 Bg5 c6 e5 Nfxg4 Bxd8 g6 hxg4 Be7 Bxe7 Kxe7 Rxh6 f6 Ne4 Rf8 Rxh7+ Rf7 exf6+ Kd8 Rxf7 Kc7 f4 b5 Rg7 Kb8 f7 g5 f8=Q Kb7 Nc5+ Kb8 Qd6#","d5 Ng3 c5 Be3 Qb6 Be2 cxd4 Qxd4 Qb4+ Qxb4 Bxb4+ c3 Kf8 cxb4 Bd7 Rd1 a5 b5 h6 O-O Ke7 Rfe1 d4 Rxd4 Rhc8 Red1 Rc6 Rxd7+ Ke8 bxc6 bxc6 Nf5 Nxe5 Re7+ Kf8 Rxe5 g6 Nxh6 g5 Rd7 f6 Rf7#","Qf6 exf6 Kd8 d6 c6 fxg7 Na6 gxf8=Q#","d6 exf6 Nxf6 Be3 g6 Bd4 Rg8 Bxf6 g5 Bxe7 Bxe7 Nb5 Bd7 Nxc7+ Kf8 Nxa8 gxf4 c3 Rg7 Qf2 f3 gxf3 Ba4 h4 Bxh4 Qxh4 Be8 Qd8 f6 Qxd6+ Kg8 Nc7 Bh5 Qd8+ Kf7 Qe8#","Qg5 Bxg5 a5 Qf3 Nh4 Qxf7#"],["Be6 a4 Kg8 Bd3 Qc8 O-O Bf5 Nh4 g6 Nxg6 Kh7 Nh4 Bxd3 Qxd3+ Kg8 Qg6+ Bg7 Nf5 Nh5 Nxe7+ Kf8 Nxc8 Nd7 Qd6+ Kg8 Qe6+ Kf8 Nd6 Ne5 dxe5 Rb8 Qf7#","Bd3 h6 Ne4 Nxe4 Bxe4 Bc7 O-O Nd7 c3 Bxh2+ Nxh2 Nf6 Bf3 Qe7 Qe2 Nh7 b3 h5 Re1 Ng5 Bxg5 e5 Bxe7 Rb8 Bd6 Be6 Bxb8 g5 Bxc6+ Kf8 Bd6+ Kg7 Qxe5+ f6 Bxb7 Bf7 Qxf6+ Kh7 Be4+ Kg8 Qxg5+ Bg6 Qxg6#","Ne4 Nxe4 c5 O-O Be7 Re1 c4 Bxc4 O-O Bb3 a6 Ng3 Nc5 c3 Nd7 c4 Nc5 Bc2 Nd3 Bxd3 Bd6 Re3 Qd7 Ne5 Qe7 Ne4 b6 b3 Bxe5 dxe5 f5 exf6 Rb8 fxe7 Re8 Ng5 h6 Bh7+ Kh8 Rf3 b5 Rf8+ Rxf8 exf8=Q#","Bd7 Bc4+ e6 O-O Ne8 Ng5+ Qxg5 Bxg5 Nc7 Re1 Ba3 h4 Re8 Qh5+ Kg8 bxa3 h6 Bd3 e5 Bxh6 b5 Qg6 Ne6 Rxe5 Rf8 Rxe6 Bxe6 Qxg7#","Nfd7 Re1 Qb6 Qe2 a5 Qxe6+ Kf8 Qxe7+ Kg8 Qe6+ Kf8 Qe8#","Qd5 h4 Nf6 c4 Qd8 h5 Bd3 Bxd3 Qd5 cxd5 g5 hxg6 Bh6 gxf7+ Kd8 Bxh6 Nbd7 Ng5 a5 Ne6+ Kc8 dxc6 Rb8 cxd7+ Nxd7 Qc2+ Nc5 Qxc5+ Kd7 Qd5+ Kc8 Rc1#","","Qa5 Ne2 Kd8 Nf4 Na6 Bc4 Ke8 O-O Nb8 b4 Qh5 Qxh5 b5 Bxf7+ Kd8 d5 e5 dxe6 Kc7 Be8 Be7 Be3 Bd6 Rad1 Rf8 Qxh7+ Bd7 exd7 Kd8 Ne6#","Qxd4 Qe2 Bxd3 Nxd3 Qf4 Bxf4 Nfd7 Qh5+ Kd8 Rd1 g5 Bxb8 Bg7 Ne5 Rh7 Rxd7+ Kc8 Qe8#"],["d4 Bg4 Bd2 Bxd1 Ba5 Qxa5+ Nc3 Bh5 Rc1 e6 Ba4+ Kd8 Bd7 Nbxd7 b3 Qxc3+ Kf1 Qxd4 Nh3 Qb2 Re1 Bd6 Re5 Nxe5 b4 Qc1#","Ng5 cxd4 Bc4 dxc4 Nf3 d3 g4 Bxg4 b3 Qd5 Ng5 Bb4+ Qd2 Qxh1#","h5 Bh7 Bd3 Bxd3 Bd2 Ba6 Ne5 Nxe5 Rc1 Nc4 Bc3 e6 Qe2 Nd6 d5 Bxe2 Nxe2 cxd5 Nd4 Qg5 O-O Ne4 a4 Qxh5 Nf3 Ng5 Ne5 f6 Nd7 Nf3+ gxf3 Kxd7 Kg2 Qg5+ Kh1 Bd6 Bd2 Qh5+ Kg1 Qh2#","d4 cxd3 cxd3 c5 Be3 Nc6 Nc3 e5 g3 Nf6 Qg4 Bxg4 Kd2 Nb4 Ke1 Qxd3 Nd5 Nc2#","d4 Bd7 Bxc6 Bxc6 a3 Bd6 Qb3 Ne7 Nf3 Qd7 h3 Ba4 Bh6 Bxb3 Nbd2 Bxc2 Bxg7 Rg8 Be5 Rxg2 Nb3 Bxb3 Ng5 Qb5 a4 Bb4#","a3 hxg4 Rh2 e6 c3 Rxh4 Bd2 Rxh2 Be3 Nh6 Nd2 Nf5 Ba6 Nxe3 Nf1 Nxd1 Bc4 Rxf2 Nd2 Rg2 Ngf3 Nxb2 Kf1 gxf3 Nxf3 Rc2 Bb3 Rxc3 Ba2 Bb1 Ne1 Qh4 Ng2 Qh1+ Ke2 Qxg2+ Ke1 Re3#","Bd3 Bg4 Ng1 Bxd1 Kxd1 Qc8 Nf3 a6 Nc3 Nf6 Bd2 g6 Bc4 dxc4 Kc1 Nb4 Nb5 c3 Rb1 cxd2+ Kxd2 Qxc2+ Ke1 Nd3+ Kf1 Qxf2#","Kd1 Ndf6 c3 Bg4 Nxf6+ Nxf6 a3 Bxf3+ Be2 Bxg2 Ke1 Bxh1 Bf3 Bxf3 b3 Bh1 Ne2 Qd6 h4 Qc7 d3 h6 Bg5 hxg5 b4 g4 Rb1 O-O-O Kd2 Bd5 Rd1 Qe5 Rg1 Rh6 f4 gxf3 Rd1 Bb3 Kc1 b6 Kb1 Qxe2 Rc1 Qa2#","Nd2 e5 Be4 dxe4 Qh5 Nxh5 Ne2 exd4 cxd4 Qg5 d5 Qxg2 a3 Ne5 Rg1 Nd3+ Kd1 Qxf2 Nxe4 Qf3 b3 Ne5 Nd2 Qxd5 Rf1 Bg4 Kc2 Rc8+ Kb1 Bxe2 Ra2 Qd3+ Kb2 Bf3 Rf2 Qc3+ Kb1 Qxc1#"],["Ba6 bxa6 e5 Ng6 h4 Nxh4 Re1 Bb7 Re2 Nxf3+ gxf3 Nd4 a3 Qg5+ Kh2 Qh5+ Kg3 Nf5+ Kf4 g5#","Bb5 Qa5 Be2 dxc3 bxc3 d6 exd6 exd6 Qb3 Nb6 Nf3 Nc6 Bb2 Be6 Qc2 Qa4 Qd2 Be7 O-O O-O Na3 h6 Rfe1 d5 Bc4 Nxc4 Nxc4 Qxc4 g4 Qxg4+ Kh1 Qxf3+ Kg1 Bh3 Qxd5 Qxd5 a4 Qg2#","Be2 e6 Be3 b5 Ncxb5 axb5 Bxb5+ Bd7 a4 Nxe4 O-O Nf6 g4 h6 Re1 Be7 f4 Bxb5 c3 Bc4 Nxe6 Bxe6 Rb1 Bxg4 Qd3 Nbd7 Red1 O-O Bc1 Bxd1 Qxd6 Bxd6 b3 Qe7 Kf1 Qe2+ Kg1 Bc5+ Kh1 Qe4#","a3 Nc6 Nc3 Nd4 Qd1 Nxe4 Nge2 Nd6 Ba2 b6 b4 Bg7 g4 Bb7 Ng3 Bxh1 d3 Bf3 Bxe6 Bxd1 Kxd1 Nxe6 Bd2 cxb4 Rb1 bxc3 Bg5 Qxg5 f4 Qxf4 Ke2 Be5 Kd1 Qd2#","exd5 exd5 Nf3 Bg4 Ng5 Qe7+ Be3 Bxd1 a3 Bh5 Ba2 d4 Nxf7 Bxf7 c3 Bxa2 Kd1 Bb3+ Ke2 dxe3 f4 Qf7 Rf1 Nf6 Rf2 exf2 Kxf2 Ng4+ Kf3 Qh5 g3 Bd1+ Ke4 g6 b3 Qf5#","Nf3 Qc7 b3 a6 Ba3 d5 g3 dxe4 Nd4 Bd7 Bg2 Ne5 Bxe7 Bxe7 Nf5 Bxa4 a3 Bb5 Bxe4 Nxe4 c4 Qd8 h3 Bc5 O-O Bc6 Nh4 Qd3 Kh1 Qxf1+ Kh2 Qxf2+ Kh1 Qg1#","a4 Nxd5 d3 Nc6 Nf3 g6 g3 Bg7 Bg2 Ndb4 Na3 Be6 Qd2 O-O O-O Qd7 g4 Bxg4 Nc4 Bh3 Na5 Nxa5 Ne5 Qc8 Nc4 Bxg2 Qxg2 Nxc4 a5 Nd6 Qd2 Qg4+ Kf2 Bd4+ Qe3 Nf5 Rd1 Qxd1 Qxd4 Nxc2 Qc3 Nxa1 a6 Nd4 Qxd4 cxd4 axb7 Rad8 Bd2 Qxd2+ Kf1 Nc2 b8=R Ne3+ Kg1 Qg2#","a4 a6 O-O Qc7 Bb3 Bd7 Bc4 Be7 d3 h6 h3 Nc6 d4 cxd4 g4 dxc3 Nd2 cxd2 Qe2 Nd4 Qd3 dxc1=Q Raxc1 Nf3+ Qxf3 Rc8 Ra1 Bc6 c3 Bxe4 Qe2 d5 Bxa6 bxa6 Ra2 Bc5 Qd1 Qg3#","Nc3 Bg7 Be3 Nf6 e5 Nxe5 h3 O-O Qg4 Nexg4 hxg4 Nxg4 Ne4 d5 Bd3 dxe4 Be2 Bxd4 Bxg4 Bxg4 Rh4 Bxb2 f4 Rc8 Bd2 Bxa1 Rxg4 Rxc2 Ba5 Qxa5+ Kf1 Qd2 Kg1 Qd1+ Kh2 Qxg4 Kg1 Qxg2#"],["Kd2 Nc6 b3 Nf6 Ke1 Bg4 Ba6 bxa6 Ng1 Bxd1 Kxd1 Bb4 Nd2 Ng4 Nh3 Nxd4 Nf1 Qe7 Rg1 Qe2#","Nbd2 cxd4 Ng5 dxc3 h3 cxd2+ Bxd2 Bb4 Bd3 Nxe5 O-O Nxd3 Be1 Nxe1 Rb1 h6 h4 hxg5 Qc2 Nxc2 Rbc1 Nd4 Rxc8+ Rxc8 Rd1 Rc2 Rxd4 Qxd4 a3 Qxf2+ Kh2 Qxg2#","e5 Nfd7 h4 f6 Bd3 c5 Be4 dxe4 Bh6 O-O Qh5 gxh6 Qg4+ Kh8 O-O-O f5 Rf1 fxg4 Nxe4 cxd4 Nd6 Nxe5 Re1 Qxd6 Rh3 gxh3 Nxh3 Nf7 g4 Qh2 g5 Qxh3 c3 Qxh4 gxh6 Qxf2 Rxe6 Bg5+ Kb1 Qf5+ Re4 Qxe4+ Ka1 Qe1#","d3 Bg7 Qe3 d5 exd5 Ng4 c3 Nxe3 Ke2 exd5 Bxe3 dxc4 d4 Bf5 Na3 Qd5 Nf3 O-O Kf1 Be4 Nb1 Bxf3 Rg1 Be4 Bd2 Bd3+ Ke1 Nxd4 cxd4 Rfe8+ Be3 Qa5+ b4 cxb3+ Kd1 b2 g3 bxa1=R f3 Qa4+ Ke1 Rxb1+ Kf2 Qc2+ Bd2 Qxd2#","Qe2+ Be7 Nf3 O-O d4 Re8 Bh6 Bb4+ Kd1 Rxe2 g3 Rxf2 a3 Ba5 Kc1 gxh6 Ra2 Rxf3 Nc3 c6 Ne2 Ne4 g4 Rf2 Rf1 Rxf1#","Nf3 Qb6 Qd2 Ne7 Bd3 Nbc6 Qg5 Bxf2+ Kd1 Bd7 Rf1 O-O Qh5 h6 Bxh6 f5 exf6 Rxf6 Bh7+ Kf8 b3 Rxh6 Nc3 Rxh5 Ng5 Rxg5 Rxf2+ Qxf2 Ne2 Qf1+ Kd2 Qxa1 h4 Rxg2 h5 Qe5 Bd3 Qg5+ Ke1 Ne5 Kf1 Rh2 Bh7 Qg2+ Ke1 Qxe2#","Bf3 c5 Be2 cxd4 Nf3 Nc6 O-O Be7 a3 e5 Bd3 e4 h3 exd3 Qxd3 O-O g4 h5 g5 Nh7 b3 Bxh3 Nxd4 Bxf1 Qd1 Qd5 Ra2 Qg2#","Nh3 Nc6 Bb5 Bxh3 Ne4 dxe4 Bxc6+ bxc6 Qf3 exf3 gxh3 Qh4 c4 Qe4+ Be3 Qd3 a3 Qe2#","Bd3 cxd4 Be4 dxe4 Nfd2 Nxe5 Nxe4 Bc6 Qc2 d3 h4 dxc2 Nbd2 Bb5 Nd6+ Qxd6 g3 Qd3 Nb1 Qe2#"],["Be2 Nh5 Nc3 Nxf4 exf4 c5 Nh4 cxd4 Nb5 a6 Nxd4 e5 Nb5 axb5 Qd6 Qxh4 Qb6 Ra6 Kf1 Rxb6 g3 Qh3+ Ke1 Qg2 c4 Qxh1+ Bf1 bxc4 a3 Rxb2 f5 Qe4+ Be2 Qxe2#","d5 Nh5 Qd2 f5 exf5 gxf5 c5 Nd7 cxd6 cxd6 O-O-O a6 Qd4 exd4 Bxd4 b5 Kb1 b4 Rd2 bxc3 bxc3 Bxd4 c4 Qa5 Rd3 Bg7 h4 Nc5 a3 Rb8+ Kc2 Rb2+ Kc1 Qe1+ Rd1 Qc3#","h3 exd4 Nxd4 Nc6 Nc2 Nd7 O-O Nc5 Re1 Re8 Bf1 Bxc3 bxc3 Nxe4 Nb4 Nxc3 Qd2 Ne4 Qf4 Nxb4 Rxe4 Rxe4 Bd2 Rxf4 Bxf4 Qf6 Rb1 Nxa2 Rc1 Qxf4 Kh1 Qxc1 Kg1 Qxf1+ Kxf1 Be6 Ke2 Bxc4+ Ke3 a5 f3 b5 g3 a4 Kd2 Re8 Kc2 b4 Kb1 Re2 f4 a3 g4 b3 h4 Re1#","c4 d5 Qh3 Bxh3 e4 e5 f3 Qe7 b4 Qxb4+ Kf2 Be6 Ba3 Qb6 c5 Qa5 dxe5 dxe4 Nh3 e3+ Kg1 e2 exf6 Bxf6 Bxe2 Qe1+ Bf1 Bd4+ Nf2 Qxf2#","Bxf7+ Kxf7 Qe2 Nc6 Qa6 bxa6 Nce2 Nb4 Nf4 Nxc2+ Kd2 Nxa1 h4 Bh6 Kd3 Qe8 b3 Nxe4 Kxe4 Nc2 d5 Qb5 Bd2 Bg4 f3 Bf5#","Nf3 d5 e4 dxe4 Qe2 f5 Ne5 Qxd4 Nc4 Be6 Nd6+ Qxd6 Qb5+ Nd7 Nc3 e3 fxe3 c6 Nd1 cxb5 Bxb5 Qc5 c4 Qb4+ Kf2 Qd2+ Kf3 Bd6 g4 fxg4+ Ke4 Bf5#","Bc4 d5 Ng5 dxc4 Kf1 e5 Nc3 exd4 Bd2 Bg4 exd4 Bxd1 Rg1 Bxc2 a4 Re8 Re1 Bd3+ Ne2 Qxd4 g3 Ng4 Rg2 Qxb2 Nf3 c3 Bc1 Qxe2+ Rxe2 Bxe2+ Ke1 Bxf3+ Kf1 Bh6 Bxh6 Nxh6 g4 c2 h3 c1=Q#","c5 b6 cxb6 axb6 e4 Bb7 Bd3 d5 e5 Ne4 Ng5 Nxg5 Rf1 Ne6 a3 Nxd4 Bg5 Nbc6 f4 f6 exf6 exf6 Be2 fxg5 fxg5 Qxg5 Rxf8+ Rxf8 Qd2 Qxg2 b4 Qh1+ Bf1 Rxf1#","Be3 Nc6 Nd5 Nxe4 Bf3 f5 Qd2 Nxd2 Bf4 Ne4 Nb6 axb6 Ne2 e5 Nc1 Nxd4 Bxe4 fxe4 Ne2 Nc2+ Kf1 Nxa1 Bxe5 Bxe5 a3 Nb3 Ng3 Bxb2 a4 e3 Kg1 exf2+ Kf1 h5 h4 Nd2+ Ke2 Nxc4 Kf1 Nd2+ Ke2 Nb3 Rf1 Qe8+ Ne4 Qxe4+ Kd1 Qd3#"]];
+OP.forEach((o,i)=>o[3].forEach((l,j)=>o[3][j]=(l+' '+END[i][j]).trim()));
+let step=0,auto=0;
+let wait=0,pick=null;
+function lesson(){
+  clearTimeout(wait);
+  const manual=$('mode').value==='me';
+  const [,side,idea,lines]=OP[$('op').value],mv=lines[$('lv').value].split(' '),c=new Chess();
+  let last=null;
+  for(const m of mv.slice(0,step))last=c.move(m);
+  $('lb').textContent='';
+  let want=null;
+  if(step<mv.length){want=c.move(mv[step]);c.undo()}
+  const mine=manual&&want&&want.color===side;
+  for(let i=0;i<64;i++){
+    const j=side==='b'?63-i:i,x=j%8,y=Math.floor(j/8),sq='abcdefgh'[x]+(8-y),p=c.get(sq),el=document.createElement('div');
+    el.className='sq'+((x+y)%2?' d':'')+(last&&(last.from===sq||last.to===sq)?' last':'');
+    if(p)el.innerHTML='<svg class="pc '+p.color+'" viewBox="0 0 45 45"><path d="'+SHAPE[p.type]+'"/></svg>';
+    if(mine){
+      if(sq===want.from)el.classList.add('sel');
+      if(sq===want.to)el.classList.add('to');
+      el.onclick=()=>{
+        if(sq===want.from){pick=sq;$('tip').textContent='Sekarang ketuk '+want.to+'.'}
+        else if(sq===want.to&&pick===want.from){pick=null;step++;lesson()}
+        else $('tip').textContent='Belum tepat. Jalankan '+want.from+' ke '+want.to+'.';
+      };
+    }
+    $('lb').append(el);
+  }
+  $('idea').textContent='Untuk '+(side==='w'?'putih':'hitam')+'. '+idea;
+  $('ls').textContent='';
+  mv.forEach((m,i)=>{const t=document.createElement(i===step-1?'b':'span');t.textContent=(i%2?'':(i/2+1)+'. ')+m+' ';$('ls').append(t)});
+  if(step>=mv.length){clearInterval(auto);auto=0;if(c.in_checkmate())$('ls').prepend('Skakmat! ')}
+  $('play').textContent=auto?'Jeda':'Putar otomatis';
+  $('tip').textContent=!manual?'':mine?'Giliranmu: '+want.san+' (ketuk '+want.from+', lalu '+want.to+').':want?'Komputer menjalankan lawan…':'Selesai.';
+  for(const id of ['prev','next','play'])$(id).hidden=manual;
+  if(manual&&want&&!mine)wait=setTimeout(()=>{step++;lesson()},700);
+  $('next').disabled=step>=mv.length;$('prev').disabled=!step;
+}
+OP.forEach((o,i)=>$('op').add(new Option((o[1]==='w'?'Putih: ':'Hitam: ')+o[0],i)));
+const halt=()=>{clearTimeout(wait);pick=null;clearInterval(auto);auto=0};
+$('play').onclick=()=>{if(auto)halt();else auto=setInterval(()=>{step++;lesson()},700);lesson()};
+$('op').onchange=$('lv').onchange=$('mode').onchange=$('first').onclick=()=>{halt();step=0;lesson()};
+$('next').onclick=()=>{step++;lesson()};
+$('prev').onclick=()=>{step--;lesson()};
+$('study').onclick=()=>{$('home').hidden=true;$('learn').hidden=false;step=0;lesson()};
+$('back').onclick=()=>{halt();$('learn').hidden=true;$('home').hidden=false};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// ===== AKUN, ELO, TEMAN (Firebase). Ganti null di bawah dengan firebaseConfig milikmu =====
+const FIREBASE_CONFIG = null;
+(function(){
+if(!FIREBASE_CONFIG){$('acc').textContent='Akun dan teman belum aktif: Firebase belum dipasang.';return}
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth=firebase.auth(),root=firebase.database(),R=p=>root.ref(p);
+let user=null,prof=null,subs=[];
+db=null;
+const roomDb={doc(path){
+  const r=R(path),fix=v=>{if(v)v.m=v.m||[];return v},snap=s=>({exists:s.exists(),data:()=>fix(s.val())});
+  return {get:async()=>snap(await r.once('value')),set:d=>r.set(JSON.parse(JSON.stringify(d))),
+    onSnapshot(fn,err){const h=r.on('value',s=>fn(snap(s)),err);return ()=>r.off('value',h)}};
+}};
+const el=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e};
+const line=(...kids)=>{const d=el('div','');d.className='row';d.append(...kids);return d};
+const say=t=>{$('amsg').textContent=t};
+$('acc').innerHTML='<h2>Akun</h2><div id="amsg" role="status"></div><div id="login"><div class="row"><input id="un" placeholder="Nama pengguna" maxlength="16" autocapitalize="none"><input id="pw" type="password" placeholder="Sandi (min. 6)"></div><div class="row"><button class="p" id="in">Masuk</button><button id="up">Daftar</button></div></div><div id="me" hidden><b id="who"></b><div class="row"><input id="fn" placeholder="Nama teman" autocapitalize="none"><button id="add">Tambah teman</button></div><div id="inv"></div><div id="reqs"></div><div id="friends"></div><div class="row"><button id="out">Keluar</button></div></div>';
+const nick=id=>$(id).value.trim().toLowerCase();
+async function enter(register){
+  const name=nick('un'),pass=$('pw').value;
+  if(!/^[a-z0-9_]{3,16}$/.test(name))return say('Nama: 3–16 huruf, angka, atau _');
+  const mail=name+'@caturidnz.example';
+  try{
+    if(register){
+      const c=await auth.createUserWithEmailAndPassword(mail,pass),id=c.user.uid;
+      await R('users/'+id).set({name,elo:50});await R('names/'+name).set(id);
+    }else await auth.signInWithEmailAndPassword(mail,pass);
+    say('');
+  }catch(e){say(register?'Gagal daftar. Nama mungkin sudah dipakai atau sandi terlalu pendek.':'Nama atau sandi salah.')}
+}
+$('in').onclick=()=>enter(false);$('up').onclick=()=>enter(true);$('out').onclick=()=>{leave();start(fresh());auth.signOut()};
+$('add').onclick=async()=>{
+  const id=(await R('names/'+nick('fn')).once('value')).val();
+  if(!id||id===user)return say('Pemain tidak ditemukan.');
+  if(!prof)return;
+  await R('requests/'+id+'/'+user).set(prof.name);say('Permintaan teman terkirim.');
+};
+function watchPath(path,fn){const r=R(path),h=r.on('value',s=>fn(s.val()||{}));subs.push(()=>r.off('value',h))}
+async function invite(id){
+  const run=async()=>{
+    await online('');
+    if(ref&&me&&S.code){await R('invites/'+id).set({from:user,name:prof.name,code:S.code});$('note').textContent='Ajakan terkirim. Tunggu temanmu.'}
+  };
+  guard(run);
+}
+auth.onAuthStateChanged(u=>{
+  subs.forEach(f=>f());subs=[];prof=null;user=u&&u.uid;
+  $('login').hidden=!!u;$('me').hidden=!u;db=u?roomDb:null;
+  if(!u)return;
+  pid=user;
+  watchPath('users/'+user,v=>{if(!v.name)return;prof=v;$('who').textContent=v.name+' · Elo '+v.elo+(v.elo>=2500?' · Grandmaster (GM)':'');rate()});
+  watchPath('requests/'+user,v=>{
+    $('reqs').textContent='';
+    for(const [id,name] of Object.entries(v))$('reqs').append(line(el('span',name+' ingin berteman'),
+      el('button','Terima',async()=>{
+        await root.ref().update({['friends/'+user+'/'+id]:name,['friends/'+id+'/'+user]:prof.name});
+        await R('requests/'+user+'/'+id).remove();
+      }),el('button','Tolak',()=>R('requests/'+user+'/'+id).remove())));
+  });
+  watchPath('friends/'+user,v=>{
+    $('friends').textContent='';
+    for(const [id,name] of Object.entries(v))$('friends').append(line(el('span',name),el('button','Ajak main',()=>invite(id))));
+  });
+  watchPath('invites/'+user,v=>{
+    $('inv').textContent='';
+    if(!v.code)return;
+    const drop=()=>R('invites/'+user).remove();
+    $('inv').append(line(el('b',v.name+' mengajakmu main!'),el('button','Gabung',()=>guard(()=>{drop();online(v.code)})),el('button','Tolak',drop)));
+    $('info').textContent=v.name+' mengajakmu main. Buka menu awal untuk menerima.';
+  });
+});
+window.account=()=>user&&prof?prof:null;
+function rate(){
+  if(!user||!prof||!ref||!me||!S.end||!S.code||!S.w||!S.b||S.m.length<2)return;
+  const score=S.end.startsWith('Remis')?.5:S.end.includes('Putih menang')?(me==='w'?1:0):S.end.includes('Hitam menang')?(me==='b'?1:0):null;
+  if(score===null)return;
+  const theirs=me==='w'?S.eb:S.ew,key=S.code;
+  R('users/'+user).transaction(u=>{
+    if(!u)return u;
+    u.done=u.done||{};
+    if(u.done[key])return;
+    u.done[key]=true;
+    u.elo=Math.max(50,u.elo+Math.round(32*(score-1/(1+10**((theirs-u.elo)/400)))));
+    return u;
+  });
+}
+window.rate=rate;
+})();
+</script>
+</body>
+</html>
